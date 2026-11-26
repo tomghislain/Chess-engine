@@ -178,7 +178,7 @@ pub fn mcts_search(
     let mcts_board = MctsGame::from_fullgame(fullgame);
     let mut moves = MoveList::default();
     mcts_board.b.get_legal_moves_list(&mut moves);
-    if fullgame.is_draw() || moves.count == 0 {
+    if moves.count == 0 {
         return None;
     }
 

@@ -59,6 +59,23 @@ fn run_game(
             gui::display_board(&game, last_move_squares, None, &Vec::new());
         }
 
+        if game.is_draw() {
+            let result = false;
+            if show_gui {
+                gui::print_game_result(&game, result);
+            }
+            return Ok(None);
+        } else if !game.b.has_legal_moves() {
+            let result = game.b.is_king_checked();
+            if show_gui {
+                gui::print_game_result(&game, result);
+            }
+            if result {
+                return Ok(Some(game.b.side_to_move.flip()));
+            }
+            return Ok(None);
+        }
+
         let current_player = match game.b.side_to_move {
             Color::White => white,
             Color::Black => black,
@@ -76,25 +93,9 @@ fn run_game(
             PlayerType::Mcts { iterations } => mcts::mcts_search(&game, iterations, &mut rng),
         };
 
-        if let Some(mv) = mv_result {
-            game.make_move(mv);
-            last_move_squares = Some((mv.from(), mv.to()));
-        } else {
-            let result = if game.b.has_legal_moves() {
-                false
-            } else {
-                game.b.is_king_checked()
-            };
-
-            if show_gui {
-                gui::print_game_result(&game, result);
-            }
-
-            if result {
-                return Ok(Some(game.b.side_to_move.flip()));
-            }
-            return Ok(None);
-        }
+        let mv = mv_result.expect("No move given");
+        game.make_move(mv);
+        last_move_squares = Some((mv.from(), mv.to()));
     }
 }
 

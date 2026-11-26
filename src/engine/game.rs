@@ -34,11 +34,8 @@ impl GameStruct {
 
     fn is_threefold_repetition(&self) -> bool {
         let current = self.b.hash;
-        self.undo_stack
+        self.undo_stack[..self.ply]
             .iter()
-            .rev()
-            .skip(1)
-            .step_by(2)
             .filter(|u| u.hash == current)
             .take(2)
             .count()
@@ -52,7 +49,7 @@ impl GameStruct {
     pub fn get_random_move(&self, rng: &mut SmallRng) -> Option<Move> {
         let mut moves = MoveList::default();
         self.b.get_legal_moves_list(&mut moves);
-        if moves.count == 0 || self.is_draw() {
+        if moves.count == 0 {
             return None;
         }
         let index = rng.random_range(0..moves.count);

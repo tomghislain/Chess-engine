@@ -109,6 +109,9 @@ pub fn search_root(game: &mut GameStruct, depth: u8) -> Option<Move> {
     if moves.count == 0 {
         return None;
     }
+    if depth == 0 {
+        return moves.get(0);
+    }
 
     for mv in moves.iter() {
         game.make_move(*mv);
