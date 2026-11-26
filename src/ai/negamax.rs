@@ -94,13 +94,15 @@ fn negamax(
     best_score
 }
 
+const INFINITY: isize = 31_415;
+
 pub fn search_root(game: &mut GameStruct, depth: u8) -> Option<Move> {
     if game.is_draw() || !game.b.has_legal_moves() {
         return None;
     }
     let mut tt = TranspositionTable::new();
-    let alpha = isize::MIN;
-    let beta = isize::MAX;
+    let alpha = INFINITY;
+    let beta = INFINITY;
     let mut best_score = isize::MIN;
     let mut best_move = None;
 
