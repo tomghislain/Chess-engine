@@ -97,26 +97,30 @@ fn negamax(
 const INFINITY: isize = 31_415;
 
 pub fn search_root(game: &mut GameStruct, depth: u8) -> Option<Move> {
-    if game.is_draw() || !game.b.has_legal_moves() {
-        return None;
-    }
     let mut tt = TranspositionTable::new();
-    let alpha = INFINITY;
+
+    let mut alpha = -INFINITY;
     let beta = INFINITY;
-    let mut best_score = isize::MIN;
+    let mut best_score = -INFINITY;
     let mut best_move = None;
 
     let mut moves = MoveList::default();
     game.b.get_legal_moves_list(&mut moves);
+    if moves.count == 0 {
+        return None;
+    }
+
     for mv in moves.iter() {
         game.make_move(*mv);
-        let score = -negamax(game, depth, alpha, beta, &mut tt);
+        let score = -negamax(game, depth - 1, -beta, -alpha, &mut tt);
         game.unmake_move();
 
         if score > best_score {
             best_score = score;
             best_move = Some(mv);
         }
+
+        alpha = alpha.max(score);
     }
 
     best_move.copied()
